@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 
 export default function Help() {
   const [messages, setMessages] = useState([
@@ -7,8 +7,6 @@ export default function Help() {
   ]);
 
   const [input, setInput] = useState("");
-
-  const chatRef = useRef(null);
 
   const quickActions = [
     { label: "📦 Track Order", response: "To track your order, go to 'My Orders' in your profile." },
@@ -40,34 +38,18 @@ export default function Help() {
     setInput("");
   };
 
-  const handleAddMessage = () => {
-    if (!input.trim()) return;
-    const newMsg = { text: input, sender: "user" };
-    setMessages((prev) => [...prev, newMsg]);
-    setInput("");
+  const handleQuickAction = (response) => {
+    setMessages((prev) => [
+      ...prev,
+      { text: response, sender: "bot" }
+    ]);
   };
-
-  const handleRemoveMessage = () => {
-    setMessages((prev) => prev.slice(0, -1));
-  };
-
-  const handleQuickAction = (response, label) => {
-    const userMsg = { text: label, sender: "user" };
-    const botMsg = { text: response, sender: "bot" };
-    setMessages((prev) => [...prev, userMsg, botMsg]);
-  };
-
-  useEffect(() => {
-    if (chatRef.current) {
-      chatRef.current.scrollTop = chatRef.current.scrollHeight;
-    }
-  }, [messages]);
 
   return (
     <div className="flex flex-col md:flex-row gap-6 p-6 font-sans">
       {/* Chat Section */}
       <div className="flex flex-col flex-1 h-[80vh] border border-gray-300 rounded-xl p-4 bg-white">
-        <div ref={chatRef} className="flex-1 overflow-y-auto flex flex-col gap-2 p-2">
+        <div className="flex-1 overflow-y-auto flex flex-col gap-2 p-2">
           {messages.map((msg, idx) => (
             <div
               key={idx}
@@ -82,38 +64,19 @@ export default function Help() {
           ))}
         </div>
 
-        {/* Input and Buttons */}
-        <div className="flex mt-4 gap-2">
+        <div className="flex mt-4">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") handleSend();
-            }}
-            placeholder="Type your message..."
+            placeholder="Type your Feedback!!!"
             className="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm"
           />
-
           <button
             onClick={handleSend}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700"
+            className="ml-2 bg-blue-600 text-white px-5 py-2 rounded-lg text-sm hover:bg-blue-700"
           >
             Send
-          </button>
-
-          <button
-            onClick={handleAddMessage}
-            className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700"
-          >
-            Add
-          </button>
-
-          <button
-            onClick={handleRemoveMessage}
-            className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-700"
-          >
-            Remove
           </button>
         </div>
       </div>
@@ -126,13 +89,13 @@ export default function Help() {
           {/* Row 1 */}
           <div className="flex gap-4 flex-wrap justify-center">
             <button
-              onClick={() => handleQuickAction(quickActions[0].response, quickActions[0].label)}
+              onClick={() => handleQuickAction(quickActions[0].response)}
               className="bg-blue-700 text-white px-4 py-2 rounded-full text-sm min-w-[130px]"
             >
               {quickActions[0].label}
             </button>
             <button
-              onClick={() => handleQuickAction(quickActions[1].response, quickActions[1].label)}
+              onClick={() => handleQuickAction(quickActions[1].response)}
               className="bg-blue-700 text-white px-4 py-2 rounded-full text-sm min-w-[130px]"
             >
               {quickActions[1].label}
@@ -142,7 +105,7 @@ export default function Help() {
           {/* Center */}
           <div className="flex justify-center">
             <button
-              onClick={() => handleQuickAction(quickActions[4].response, quickActions[4].label)}
+              onClick={() => handleQuickAction(quickActions[4].response)}
               className="bg-blue-700 text-white px-4 py-2 rounded-full text-sm min-w-[130px]"
             >
               {quickActions[4].label}
@@ -152,13 +115,13 @@ export default function Help() {
           {/* Row 2 */}
           <div className="flex gap-4 flex-wrap justify-center">
             <button
-              onClick={() => handleQuickAction(quickActions[2].response, quickActions[2].label)}
+              onClick={() => handleQuickAction(quickActions[2].response)}
               className="bg-blue-700 text-white px-4 py-2 rounded-full text-sm min-w-[130px]"
             >
               {quickActions[2].label}
             </button>
             <button
-              onClick={() => handleQuickAction(quickActions[3].response, quickActions[3].label)}
+              onClick={() => handleQuickAction(quickActions[3].response)}
               className="bg-blue-700 text-white px-4 py-2 rounded-full text-sm min-w-[130px]"
             >
               {quickActions[3].label}
