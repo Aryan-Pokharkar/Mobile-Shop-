@@ -1,0 +1,88 @@
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import OrderHistory from "./pages/OrderHistory";
+import TrackOrder from "./pages/TrackOrder";
+import Footer from "./components/Footer";
+import Home from "./pages/Home";
+import Auth from "./pages/Auth";
+import Wishlist from "./pages/Wishlist";
+import Cart from "./pages/Cart";
+import Profile from "./pages/Profile";
+import Orders from "./pages/Orders";
+import Login from "./pages/Login";
+import SignUp from "./pages/SignUp";
+import Products from "./pages/Products";      // ✅ NEW
+import Help from "./pages/Help";              // ✅ NEW
+import Review from "./pages/Review";   // ✅ FIXED
+import AdminDashboard from "./pages/AdminDashboard";
+import ProductDetails from "./pages/ProductDetails";
+import OrderNow from "./pages/OrderNow";
+import AdminProducts from "./pages/AdminProducts";
+import AdminLogin from "./pages/AdminLogin";
+import AdminOrders from "./pages/AdminOrders";
+import AdminCustomers from "./pages/AdminCustomers";
+import AdminFeedback from "./pages/AdminFeedback";
+import AdminLayout from "./components/AdminLayout";
+import AdminExistingProducts from "./pages/AdminExistingProducts";
+import AdminAddProduct from "./pages/AdminAddProduct";
+import AdminEditProduct from "./pages/AdminEditProduct";
+
+function AdminProtectedRoute({ children }) {
+  const isAdmin = localStorage.getItem("isAdmin") === "true";
+  const location = useLocation();
+  if (!isAdmin) {
+    return <Navigate to="/admin/login" state={{ from: location }} replace />;
+  }
+  return children;
+}
+
+function Layout({ children }) {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith("/admin");
+  return (
+    <>
+      {!isAdminRoute && <Navbar />}
+      <main className="flex-grow">{children}</main>
+      {!isAdminRoute && <Footer />}
+    </>
+  );
+}
+
+function App() {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Router>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/wishlist" element={<Wishlist />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/orders" element={<Orders />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<SignUp />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/review" element={<Review />} />
+            <Route path="/help" element={<Help />} />
+            <Route path="/admin/dashboard" element={<AdminProtectedRoute><AdminLayout><AdminDashboard /></AdminLayout></AdminProtectedRoute>} />
+            <Route path="/order-history" element={<OrderHistory orders={JSON.parse(localStorage.getItem('orders')) || []} />} />
+            <Route path="/track-order" element={<TrackOrder orders={JSON.parse(localStorage.getItem('orders')) || []} />} />
+            <Route path="/product/:id" element={<ProductDetails />} />
+            <Route path="/ordernow" element={<OrderNow />} />
+            <Route path="/admin/products" element={<AdminProtectedRoute><AdminLayout><AdminProducts /></AdminLayout></AdminProtectedRoute>} />
+            <Route path="/admin/existing-products" element={<AdminProtectedRoute><AdminLayout><AdminExistingProducts /></AdminLayout></AdminProtectedRoute>} />
+            <Route path="/admin/add-product" element={<AdminProtectedRoute><AdminLayout><AdminAddProduct /></AdminLayout></AdminProtectedRoute>} />
+            <Route path="/admin/edit-product/:id" element={<AdminProtectedRoute><AdminLayout><AdminEditProduct /></AdminLayout></AdminProtectedRoute>} />
+            <Route path="/admin/orders" element={<AdminProtectedRoute><AdminLayout><AdminOrders /></AdminLayout></AdminProtectedRoute>} />
+            <Route path="/admin/customers" element={<AdminProtectedRoute><AdminLayout><AdminCustomers /></AdminLayout></AdminProtectedRoute>} />
+            <Route path="/admin/feedback" element={<AdminProtectedRoute><AdminLayout><AdminFeedback /></AdminLayout></AdminProtectedRoute>} />
+            <Route path="/admin/login" element={<AdminLogin />} />
+          </Routes>
+        </Layout>
+      </Router>
+    </div>
+  );
+}
+
+export default App;
