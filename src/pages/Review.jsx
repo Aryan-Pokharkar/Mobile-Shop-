@@ -7,7 +7,7 @@
 }*/
 
 import React, { useState } from "react";
-import "./Review.css";
+//import "./Review.css";
 
 export default function Reviews() {
   const [showForm, setShowForm] = useState(false);

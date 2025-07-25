@@ -1,170 +1,93 @@
-import React, { useState } from 'react';
+import React from "react";
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
-
-  const [errors, setErrors] = useState({});
-  const [toast, setToast] = useState({ show: false, type: '', message: '' });
-
-  const validate = () => {
-    const newErrors = {};
-    const emailRegex = /^[a-z0-9._%+-]+@gmail\.com$/;
-    const nameRegex = /^[A-Za-z\s]+$/;
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Name is required';
-    } else if (!nameRegex.test(formData.name)) {
-      newErrors.name = 'Only letters allowed in name';
-    }
-
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!emailRegex.test(formData.email)) {
-      newErrors.email = 'Only lowercase .gmail.com emails allowed';
-    }
-
-    if (!formData.subject.trim()) {
-      newErrors.subject = 'Subject is required';
-    }
-
-    if (!formData.message.trim()) {
-      newErrors.message = 'Message is required';
-    }
-
-    return newErrors;
-  };
-
-  const isDuplicate = (data) => {
-    const stored = JSON.parse(localStorage.getItem('contactForms')) || [];
-    return stored.some(
-      (entry) =>
-        entry.email === data.email &&
-        entry.message === data.message
-    );
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setErrors({});
-    setToast({ show: false, message: '', type: '' });
-
-    const validationErrors = validate();
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return;
-    }
-
-    if (isDuplicate(formData)) {
-      setToast({
-        show: true,
-        type: 'error',
-        message: 'This message was already sent!',
-      });
-      setFormData({ name: '', email: '', subject: '', message: '' }); // Clear fields
-      setTimeout(() => setToast({ show: false }), 3000);
-      return;
-    }
-
-    const stored = JSON.parse(localStorage.getItem('contactForms')) || [];
-    stored.push(formData);
-    localStorage.setItem('contactForms', JSON.stringify(stored));
-
-    setToast({
-      show: true,
-      type: 'success',
-      message: 'Message sent successfully!',
-    });
-
-    setFormData({ name: '', email: '', subject: '', message: '' });
-    setTimeout(() => setToast({ show: false }), 3000);
-  };
-
-  const handleChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-
   return (
-    <section className="mt-20 py-14 px-4 bg-gradient-to-r from-blue-50/70 to-slate-100/70">
-      <div className="max-w-4xl mx-auto bg-white/80 backdrop-blur-md shadow-xl rounded-xl p-8 md:p-12">
-        <h2 className="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-6">
+    <section className="py-10 px-4 md:px-10 bg-gray-50">
+      <div className="max-w-7xl mx-auto">
+        <h2 className="text-3xl font-bold text-center text-gray-800 mb-8">
           Contact Us
         </h2>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <input
-                name="name"
-                type="text"
-                placeholder="Full Name"
-                value={formData.name}
-                onChange={handleChange}
-                className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              {errors.name && <p className="text-red-500 text-sm">{errors.name}</p>}
-            </div>
-            <div>
-              <input
-                name="email"
-                type="email"
-                placeholder="Email Address"
-                value={formData.email}
-                onChange={handleChange}
-                className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
-            </div>
+        <div className="flex flex-col md:flex-row gap-8">
+          {/* Left: Contact Form */}
+          <div className="flex-1 bg-white p-6 rounded-lg shadow-lg">
+            <form className="space-y-4">
+              <div>
+                <label className="block text-gray-700 font-medium">Name</label>
+                <input
+                  type="text"
+                  className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring focus:ring-blue-300"
+                  placeholder="Your Name"
+                />
+              </div>
+
+              <div>
+                <label className="block text-gray-700 font-medium">Email</label>
+                <input
+                  type="email"
+                  className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring focus:ring-blue-300"
+                  placeholder="you@example.com"
+                />
+              </div>
+
+              <div>
+                <label className="block text-gray-700 font-medium">Message</label>
+                <textarea
+                  className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring focus:ring-blue-300"
+                  rows="5"
+                  placeholder="Type your message here..."
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition duration-200"
+              >
+                Send Message
+              </button>
+            </form>
           </div>
 
-          <div>
-            <input
-              name="subject"
-              type="text"
-              placeholder="Subject"
-              value={formData.subject}
-              onChange={handleChange}
-              className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            {errors.subject && <p className="text-red-500 text-sm">{errors.subject}</p>}
-          </div>
-
-          <div>
-            <textarea
-              name="message"
-              rows="5"
-              placeholder="Your Message"
-              value={formData.message}
-              onChange={handleChange}
-              className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-            />
-            {errors.message && <p className="text-red-500 text-sm">{errors.message}</p>}
-          </div>
-
-          <div className="text-center">
-            <button
-              type="submit"
-              className="bg-blue-600 text-white px-8 py-3 rounded-full hover:bg-blue-700 transition-all duration-300 font-semibold shadow-lg"
+          {/* Right: Google Map */}
+          <div className="flex-1 relative rounded-lg overflow-hidden shadow-lg h-72 md:h-auto min-h-[400px]">
+            {/* View on Google Maps Button */}
+            <a
+              href="https://www.google.com/maps/place/Lincode+Technology+Pvt+Ltd/@18.5259362,73.8466472,17z"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute top-4 right-4 z-10 bg-white text-blue-700 hover:text-blue-900 px-3 py-1.5 rounded-md shadow-md text-xs font-medium border border-blue-300"
             >
-              Send Message
-            </button>
-          </div>
-        </form>
-      </div>
+              View in Large Map
+            </a>
 
-      {/* ✅ Toast Message (Top Center) */}
-      {toast.show && (
-        <div
-          className={`fixed top-6 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-lg shadow-lg z-50 text-white ${
-            toast.type === 'success' ? 'bg-green-500' : 'bg-red-500'
-          }`}
-        >
-          {toast.message}
+            {/* Red Location Pin */}
+            <div className="absolute z-20 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-full pointer-events-none">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                height="36"
+                viewBox="0 0 24 24"
+                width="36"
+                fill="#d93025"
+              >
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z" />
+              </svg>
+            </div>
+
+            {/* Embedded Google Map */}
+            <iframe
+              title="Lincode Location"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3782.8663082135313!2d73.84406607520652!3d18.525936220723355!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2c148e492e145%3A0xfa28415f4a85e89!2sLinkcode%20Technologies%20%7C%20Gen%20AI%20%7C%20Java%20%7C%20Python%20%7C%20Data%20Analytics%20%7C%20Data%20Science%20%7C%20Mean%2FMern%20Stack!5e0!3m2!1sen!2sin!4v1753416844196!5m2!1sen!2sin"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              allowFullScreen=""
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="w-full h-full"
+            ></iframe>
+          </div>
         </div>
-      )}
+      </div>
     </section>
   );
 };

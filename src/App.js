@@ -13,7 +13,9 @@ import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
 import Products from "./pages/Products";      // ✅ NEW
 import Help from "./pages/Help";              // ✅ NEW
-import Review from "./pages/Review";   // ✅ FIXED
+// import Review from "./pages/Review";   // ✅ FIXED
+import ReviewsPage from "./pages/ReviewsPage"; // ✅ NEW
+import AddReview from "./components/AddReview"; // ✅ NEW
 import AdminDashboard from "./pages/AdminDashboard";
 import ProductDetails from "./pages/ProductDetails";
 import OrderNow from "./pages/OrderNow";
@@ -63,7 +65,8 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<SignUp />} />
             <Route path="/products" element={<Products />} />
-            <Route path="/review" element={<Review />} />
+            <Route path="/review" element={<ReviewsPage />} />
+            <Route path="/add-review" element={<AddReview />} />
             <Route path="/help" element={<Help />} />
             <Route path="/admin/dashboard" element={<AdminProtectedRoute><AdminLayout><AdminDashboard /></AdminLayout></AdminProtectedRoute>} />
             <Route path="/order-history" element={<OrderHistory orders={JSON.parse(localStorage.getItem('orders')) || []} />} />
