@@ -8,7 +8,9 @@ export default function AdminCustomers() {
   const [feedbacks, setFeedbacks] = useState([]);
 
   useEffect(() => {
-    setUsers(JSON.parse(localStorage.getItem("users")) || []);
+    // Always read latest user info from adminUserUpdates if present
+    const updatedUsers = JSON.parse(localStorage.getItem("adminUserUpdates")) || JSON.parse(localStorage.getItem("users")) || [];
+    setUsers(updatedUsers);
     setOrders(JSON.parse(localStorage.getItem("orders")) || []);
   }, []);
 
@@ -41,8 +43,14 @@ export default function AdminCustomers() {
       {selectedUser && (
         <div className="bg-white p-4 rounded shadow mb-6">
           <h2 className="text-lg font-semibold mb-2">Profile Info</h2>
-          <p><strong>Name:</strong> {selectedUser.name}</p>
-          <p><strong>Email:</strong> {selectedUser.email}</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 mb-2">
+            <p><strong>Name:</strong> {selectedUser.name}</p>
+            <p><strong>Email:</strong> {selectedUser.email}</p>
+            <p><strong>Phone:</strong> {selectedUser.phone || <span className="text-gray-400">N/A</span>}</p>
+            <p><strong>Address:</strong> {selectedUser.address || <span className="text-gray-400">N/A</span>}</p>
+            <p><strong>Gender:</strong> {selectedUser.gender || <span className="text-gray-400">N/A</span>}</p>
+            <p><strong>Notifications:</strong> {selectedUser.notifications ? 'Enabled' : 'Disabled'}</p>
+          </div>
           <h3 className="font-semibold mt-4 mb-2">Order History</h3>
           <ul className="space-y-1 mb-2">
             {orders.filter(o => o.userEmail === selectedUser.email).length === 0 ? (
@@ -53,8 +61,18 @@ export default function AdminCustomers() {
               ))
             )}
           </ul>
-          {/* Feedback removed from user details. Only shown in admin feedback page. */}
-          <button className="mt-4 px-4 py-2 bg-gray-300 rounded" onClick={() => setSelectedUser(null)}>Back</button>
+          <div className="flex gap-2 mt-4">
+            <button className="px-4 py-2 bg-gray-300 rounded" onClick={() => setSelectedUser(null)}>Back</button>
+            <button className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700" onClick={() => {
+              if(window.confirm('Are you sure you want to delete this user?')) {
+                const updatedUsers = users.filter(u => u.email !== selectedUser.email);
+                setUsers(updatedUsers);
+                localStorage.setItem('users', JSON.stringify(updatedUsers));
+                localStorage.setItem('adminUserUpdates', JSON.stringify(updatedUsers));
+                setSelectedUser(null);
+              }
+            }}>Delete User</button>
+          </div>
         </div>
       )}
     </div>

@@ -57,9 +57,9 @@ export default function AdminDashboard() {
 
   // Dashboard analytics summary
   const totalUsers = users.length;
-  const totalOrders = orders.length;
+  const totalOrders = orders.filter(o => o.status !== 'Cancelled').length;
   const totalProducts = (JSON.parse(localStorage.getItem("products")) || []).length;
-  const totalFeedback = (JSON.parse(localStorage.getItem("guestFeedbacks")) || []).length + (JSON.parse(localStorage.getItem("userFeedbacks")) || []).length;
+  const totalFeedback = (JSON.parse(localStorage.getItem("adminReviews")) || []).length + (JSON.parse(localStorage.getItem("contactForms")) || []).length;
 
   return (
     <main className="flex-1 p-6 transition-all duration-500 ease-in-out">
@@ -106,6 +106,7 @@ export default function AdminDashboard() {
                   onClick={() => {
                     const updatedUsers = users.filter(u => u.email !== user.email);
                     localStorage.setItem("users", JSON.stringify(updatedUsers));
+                    localStorage.setItem("adminUserUpdates", JSON.stringify(updatedUsers));
                     setUsers(updatedUsers);
                   }}
                   className="bg-red-500 text-white px-2 py-1 rounded ml-2"
@@ -161,8 +162,10 @@ export default function AdminDashboard() {
                       >
                         <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-2">
                           <span className="font-medium text-gray-800">
-                            Order #{o.id} - {o.product}
+                            Order #{o.id}
                           </span>
+                          <span className="text-xs text-gray-500">Placed on: {o.date && !isNaN(Date.parse(o.date)) ? new Date(o.date).toLocaleDateString() : 'N/A'}</span>
+                          <span className="text-xs text-blue-700 font-semibold">Total: ₹{(o.products || []).reduce((sum, prod) => sum + (Number(prod.price) * Number(prod.quantity || 1)), 0)}</span>
                           <span
                             className={`px-2 py-1 rounded text-xs ${
                               o.status === "Delivered"

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaTrash, FaHeart, FaRegHeart } from "react-icons/fa";
+import { getLoggedInUser } from "../utils/authUtils";
+import AuthModal from "./AuthModal";
 
 export default function ProductCard({
   product,
@@ -13,39 +15,57 @@ export default function ProductCard({
   showActions = true,
   pageType,
   style,
+  detailsPath = "product",
 }) {
   const navigate = useNavigate();
-  const [isInCart, setIsInCart] = useState(!!inCart);
-  const [isInWishlist, setIsInWishlist] = useState(!!inWishlist);
-
-  useEffect(() => {
-    setIsInCart(!!inCart);
-  }, [inCart]);
-
-  useEffect(() => {
-    setIsInWishlist(!!inWishlist);
-  }, [inWishlist]);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authModalReason, setAuthModalReason] = useState("");
+  const user = getLoggedInUser();
+  // Always use props for cart/wishlist state so it updates with user/account changes
+  const isInCart = !!inCart;
+  const isInWishlist = !!inWishlist;
 
   const handleAddToCart = (e) => {
     e.stopPropagation();
+    if (!user || !user.email) {
+      setAuthModalReason("cart");
+      setShowAuthModal(true);
+      return;
+    }
     if (!isInCart && onAddToCart) {
       onAddToCart();
-      setIsInCart(true);
+      window.dispatchEvent(new Event('cartWishlistUpdated'));
     } else if (isInCart && onRemoveFromCart) {
       onRemoveFromCart();
-      setIsInCart(false);
+      window.dispatchEvent(new Event('cartWishlistUpdated'));
     }
   };
 
   const handleAddToWishlist = (e) => {
     e.stopPropagation();
+    if (!user || !user.email) {
+      setAuthModalReason("wishlist");
+      setShowAuthModal(true);
+      return;
+    }
     if (!isInWishlist && onAddToWishlist) {
       onAddToWishlist();
-      setIsInWishlist(true);
+      window.dispatchEvent(new Event('cartWishlistUpdated'));
     } else if (isInWishlist && onRemoveFromWishlist) {
       onRemoveFromWishlist();
-      setIsInWishlist(false);
+      window.dispatchEvent(new Event('cartWishlistUpdated'));
     }
+  };
+
+  const handleOrderNow = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user || !user.email) {
+      setAuthModalReason("order");
+      setShowAuthModal(true);
+      return;
+    }
+    navigate("/ordernow", { state: { product, amount: 1 } });
   };
 
   const handleCardClick = (e) => {
@@ -56,7 +76,9 @@ export default function ProductCard({
     ) {
       return;
     }
-    navigate(`/product/${product.id}`);
+    // If this is an accessory, go to accessories details page
+    // 
+    navigate(`/${detailsPath}/${product.id}`); 
   };
 
   return (
@@ -66,14 +88,14 @@ export default function ProductCard({
       onClick={handleCardClick}
     >
       <div className="relative rounded-2xl bg-neutral-900 shadow-xl overflow-hidden flex flex-col h-full transition-all duration-400 group-hover:bg-neutral-800">
-        {(product.offer || product.bestSeller) && (
+        {(product.isOffer === true || product.isOffer === 'Yes' || product.isBestSeller === true || product.isBestSeller === 'Yes') && (
           <div className="absolute top-3 left-3 z-30 flex gap-2 animate-fade-in pointer-events-none">
-            {product.offer && (
+            {(product.isOffer === true || product.isOffer === 'Yes') && (
               <span className="bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-md transition-all duration-300 ease-in-out group-hover:scale-110 group-hover:shadow-lg">
                 Offer
               </span>
             )}
-            {product.bestSeller && (
+            {(product.isBestSeller === true || product.isBestSeller === 'Yes') && (
               <span className="bg-yellow-400 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-md transition-all duration-300 ease-in-out group-hover:scale-110 group-hover:shadow-lg">
                 Best Seller
               </span>
@@ -87,7 +109,7 @@ export default function ProductCard({
             onClick={(e) => {
               e.stopPropagation();
               onRemoveFromCart && onRemoveFromCart();
-              setIsInCart(false);
+              window.dispatchEvent(new Event('cartWishlistUpdated'));
             }}
             className="absolute top-3 right-3 bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full z-10 hover:bg-red-700 transition"
           >
@@ -99,7 +121,7 @@ export default function ProductCard({
             onClick={(e) => {
               e.stopPropagation();
               onRemoveFromWishlist && onRemoveFromWishlist();
-              setIsInWishlist(false);
+              window.dispatchEvent(new Event('cartWishlistUpdated'));
             }}
             className="absolute top-3 right-3 bg-pink-500 text-white text-xs font-semibold px-3 py-1 rounded-full z-10 hover:bg-pink-700 transition"
           >
@@ -177,29 +199,25 @@ export default function ProductCard({
 
           {/* Action buttons for product listing */}
           {showActions && !pageType && (
-            <div className="flex gap-2 mt-3">
+            <div className="flex gap-2 mt-3 items-stretch min-h-[44px]">
               {isInCart ? (
                 <button
                   onClick={handleAddToCart}
-                  className="flex-1 bg-red-500 text-white py-1.5 px-4 rounded-xl text-xs hover:bg-red-600 hover:bg-opacity-90 hover:shadow-lg active:scale-95 transition-all duration-300 ease-in-out flex items-center gap-1 whitespace-nowrap tracking-wide font-semibold"
+                  className="w-1/2 bg-red-500 text-white py-1.5 px-2 rounded-xl text-[10px] md:text-xs hover:bg-red-600 hover:bg-opacity-90 hover:shadow-lg active:scale-95 transition-all duration-300 ease-in-out flex items-center justify-center gap-1 whitespace-nowrap tracking-wide font-semibold"
                 >
                   <FaTrash /> <span>Remove from Cart</span>
                 </button>
               ) : (
                 <button
                   onClick={handleAddToCart}
-                  className="flex-1 bg-white border border-blue-600 text-blue-600 py-1.5 px-4 rounded-xl text-xs hover:bg-blue-600 hover:text-white hover:bg-opacity-90 hover:shadow-lg active:scale-95 transition-all duration-300 ease-in-out whitespace-nowrap tracking-wide font-semibold"
+                  className="w-1/2 bg-white border border-blue-600 text-blue-600 py-1.5 px-2 rounded-xl text-xs hover:bg-blue-600 hover:text-white hover:bg-opacity-90 hover:shadow-lg active:scale-95 transition-all duration-300 ease-in-out whitespace-nowrap tracking-wide font-semibold"
                 >
                   Add to Cart
                 </button>
               )}
               <button
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  navigate(`/product/${product.id}`);
-                }}
-                className="flex-1 bg-blue-600 text-white py-1.5 px-4 rounded-xl text-xs hover:bg-blue-700 hover:bg-opacity-90 hover:shadow-lg active:scale-95 transition-all duration-300 ease-in-out whitespace-nowrap tracking-wide font-semibold order-now-btn"
+                onClick={handleOrderNow}
+                className="w-1/2 bg-blue-600 text-white py-1.5 px-2 rounded-xl text-xs hover:bg-blue-700 hover:bg-opacity-90 hover:shadow-lg active:scale-95 transition-all duration-300 ease-in-out whitespace-nowrap tracking-wide font-semibold order-now-btn flex items-center justify-center"
               >
                 Order Now
               </button>
@@ -232,7 +250,7 @@ export default function ProductCard({
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  navigate(`/product/${product.id}`);
+                  navigate("/ordernow", { state: { product, amount: 1 } });
                 }}
                 className="bg-blue-600 text-white py-1.5 px-4 rounded-full text-xs hover:bg-blue-700 hover:scale-105 transition duration-200 order-now-btn"
               >
@@ -264,7 +282,7 @@ export default function ProductCard({
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    navigate(`/product/${product.id}`);
+                    navigate("/ordernow", { state: { product, amount: 1 } });
                   }}
                   className="flex-1 bg-blue-600 text-white py-2 rounded-full text-sm hover:bg-blue-700 hover:scale-105 transition duration-200 whitespace-nowrap order-now-btn"
                 >
@@ -275,6 +293,9 @@ export default function ProductCard({
           )}
         </div>
       </div>
+      {showAuthModal && (
+        <AuthModal onClose={() => setShowAuthModal(false)} reason={authModalReason} />
+      )}
     </div>
   );
 }

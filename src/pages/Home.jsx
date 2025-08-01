@@ -4,7 +4,7 @@ import Offers from "../components/Offers";
 import BestSellers from "../components/BestSellers";
 import WhyChoose from "../components/WhyChoose";
 import Steps from "../components/Steps";
-import Reviews from "../components/Reviews";
+// import Reviews from "../components/Reviews";
 import ReviewSwiper from "../components/ReviewSwiper";
 import Contact from "../components/Contact"; // ✅ Import Contact
 

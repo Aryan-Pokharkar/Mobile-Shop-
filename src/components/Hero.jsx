@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import translations from '../utils/translations';
+import { useNavigate } from 'react-router-dom';
 
 const slidesData = {
   en: [
@@ -66,6 +67,8 @@ const slidesData = {
 };
 
 const Hero = () => {
+  const navigate = useNavigate();
+
   const { language } = useLanguage();
   const slides = slidesData[language] || slidesData.en;
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -107,7 +110,9 @@ const Hero = () => {
           </p>
 
           <div className="flex flex-wrap justify-center gap-4 mt-6">
-            <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300 shadow-md hover:scale-105">
+            <button 
+            onClick={() => navigate('/products')}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300 shadow-md hover:scale-105">
               {t.shopNow || 'Shop Now'}
             </button>
             <button className="border border-white text-white px-6 py-3 rounded-full font-semibold hover:bg-white hover:text-blue-600 transition-all duration-300 shadow-md hover:scale-105">

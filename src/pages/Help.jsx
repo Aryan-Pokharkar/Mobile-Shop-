@@ -1,6 +1,8 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function Help() {
+  const navigate = useNavigate();
   const [messages, setMessages] = useState([
     { text: "Hello! How can I assist you today?", sender: "bot" },
     { text: "You can ask me about product details, order status and offers...", sender: "bot" }
@@ -9,11 +11,11 @@ export default function Help() {
   const [input, setInput] = useState("");
 
   const quickActions = [
-    { label: "📦 Track Order", response: "To track your order, go to 'My Orders' in your profile." },
-    { label: "🛍️ Browse Products", response: "Use the Products page to browse the latest items." },
-    { label: "🎁 Collections", response: "You can view latest collections under the 'Offers' tab." },
-    { label: "🏠 Home", response: "Redirecting you to the Home page." },
-    { label: "💬 Support", response: "You can email us at support@mobileshopy.com" }
+    { label: "Track Order", response: "To track your order, go to profile." },
+    { label: "Browse Products", response: "Use the Products page to browse the latest items." },
+    { label: "Reviews", response: "You can view user reviews under the 'Reviews' tab." },
+    { label: "Home", response: "Redirecting you to the Home page." },
+    { label: "Help", response: "You can email us at help@mobileshopy.com" }
   ];
 
   const faqs = [
@@ -38,7 +40,11 @@ export default function Help() {
     setInput("");
   };
 
-  const handleQuickAction = (response) => {
+  const handleQuickAction = (response, label) => {
+    if (label === "Home") {
+      navigate("/");
+      return;
+    }
     setMessages((prev) => [
       ...prev,
       { text: response, sender: "bot" }
@@ -89,13 +95,13 @@ export default function Help() {
           {/* Row 1 */}
           <div className="flex gap-4 flex-wrap justify-center">
             <button
-              onClick={() => handleQuickAction(quickActions[0].response)}
+              onClick={() => handleQuickAction(quickActions[0].response, quickActions[0].label)}
               className="bg-blue-700 text-white px-4 py-2 rounded-full text-sm min-w-[130px]"
             >
               {quickActions[0].label}
             </button>
             <button
-              onClick={() => handleQuickAction(quickActions[1].response)}
+              onClick={() => handleQuickAction(quickActions[1].response, quickActions[1].label)}
               className="bg-blue-700 text-white px-4 py-2 rounded-full text-sm min-w-[130px]"
             >
               {quickActions[1].label}
@@ -105,7 +111,7 @@ export default function Help() {
           {/* Center */}
           <div className="flex justify-center">
             <button
-              onClick={() => handleQuickAction(quickActions[4].response)}
+              onClick={() => handleQuickAction(quickActions[4].response, quickActions[4].label)}
               className="bg-blue-700 text-white px-4 py-2 rounded-full text-sm min-w-[130px]"
             >
               {quickActions[4].label}
@@ -115,13 +121,13 @@ export default function Help() {
           {/* Row 2 */}
           <div className="flex gap-4 flex-wrap justify-center">
             <button
-              onClick={() => handleQuickAction(quickActions[2].response)}
+              onClick={() => handleQuickAction(quickActions[2].response, quickActions[2].label)}
               className="bg-blue-700 text-white px-4 py-2 rounded-full text-sm min-w-[130px]"
             >
               {quickActions[2].label}
             </button>
             <button
-              onClick={() => handleQuickAction(quickActions[3].response)}
+              onClick={() => handleQuickAction(quickActions[3].response, quickActions[3].label)}
               className="bg-blue-700 text-white px-4 py-2 rounded-full text-sm min-w-[130px]"
             >
               {quickActions[3].label}

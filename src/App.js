@@ -1,21 +1,22 @@
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import OrderHistory from "./pages/OrderHistory";
-import TrackOrder from "./pages/TrackOrder";
+// import OrderHistory from "./pages/OrderHistory";
+// import TrackOrder from "./pages/TrackOrder";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import Auth from "./pages/Auth";
 import Wishlist from "./pages/Wishlist";
 import Cart from "./pages/Cart";
 import Profile from "./pages/Profile";
-import Orders from "./pages/Orders";
-import Login from "./pages/Login";
-import SignUp from "./pages/SignUp";
-import Products from "./pages/Products";      // ✅ NEW
+// import Orders from "./pages/Orders";
+import Products from "./pages/Products";  
+import Accessories from './pages/Accessories'; // ✅ NEW
+import AccessoriesDetailsPage from './pages/AccessoriesDetailsPage';
 import Help from "./pages/Help";              // ✅ NEW
 // import Review from "./pages/Review";   // ✅ FIXED
 import ReviewsPage from "./pages/ReviewsPage"; // ✅ NEW
 import AddReview from "./components/AddReview"; // ✅ NEW
+import SearchResults from "./pages/SearchResults";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProductDetails from "./pages/ProductDetails";
 import OrderNow from "./pages/OrderNow";
@@ -28,6 +29,8 @@ import AdminLayout from "./components/AdminLayout";
 import AdminExistingProducts from "./pages/AdminExistingProducts";
 import AdminAddProduct from "./pages/AdminAddProduct";
 import AdminEditProduct from "./pages/AdminEditProduct";
+import { ToastContainer } from "react-toastify";
+import 'react-toastify/dist/ReactToastify.css';
 
 function AdminProtectedRoute({ children }) {
   const isAdmin = localStorage.getItem("isAdmin") === "true";
@@ -55,22 +58,24 @@ function App() {
     <div className="min-h-screen flex flex-col">
       <Router>
         <Layout>
+           <ToastContainer position="top-center" autoClose={500} />
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/wishlist" element={<Wishlist />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/profile" element={<Profile />} />
-            <Route path="/orders" element={<Orders />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<SignUp />} />
+            {/* <Route path="/orders" element={<Orders />} /> */}
             <Route path="/products" element={<Products />} />
+            <Route path="/accessories" element={<Accessories />} />    
+            <Route path="/accessories/:id" element={<AccessoriesDetailsPage />} /> 
+            <Route path="/search" element={<SearchResults />} />
             <Route path="/review" element={<ReviewsPage />} />
             <Route path="/add-review" element={<AddReview />} />
             <Route path="/help" element={<Help />} />
             <Route path="/admin/dashboard" element={<AdminProtectedRoute><AdminLayout><AdminDashboard /></AdminLayout></AdminProtectedRoute>} />
-            <Route path="/order-history" element={<OrderHistory orders={JSON.parse(localStorage.getItem('orders')) || []} />} />
-            <Route path="/track-order" element={<TrackOrder orders={JSON.parse(localStorage.getItem('orders')) || []} />} />
+            {/* <Route path="/order-history" element={<OrderHistory orders={JSON.parse(localStorage.getItem('orders')) || []} />} /> */}
+            {/* <Route path="/track-order" element={<TrackOrder orders={JSON.parse(localStorage.getItem('orders')) || []} />} /> */}
             <Route path="/product/:id" element={<ProductDetails />} />
             <Route path="/ordernow" element={<OrderNow />} />
             <Route path="/admin/products" element={<AdminProtectedRoute><AdminLayout><AdminProducts /></AdminLayout></AdminProtectedRoute>} />

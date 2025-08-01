@@ -4,8 +4,6 @@ import { getLoggedInUser } from "../utils/authUtils";
 import ProductCard from "../components/ProductCard";
 import AuthModal from "../components/AuthModal";
 import productsData from "../utils/productsData";
-import offersData from "../utils/offersData";
-import bestSellersData from "../utils/bestSellersData";
 import FilterSidebar from "../components/FilterSidebar";
 import SortBar from "../components/SortBar";
 import FilterTags from "../components/FilterTags";
@@ -18,7 +16,7 @@ const Products = () => {
   const [filters, setFilters] = useState({
     category: [],
     brand: [],
-    price: { min: 0, max: 50000 },
+    price: { min: 0, max: 150000 },
     rating: null,
     offer: [],
     bestSeller: [],
@@ -26,7 +24,7 @@ const Products = () => {
     size: [],
     inStock: false,
   });
-  const [priceRange, setPriceRange] = useState([0, 50000]);
+  const [priceRange, setPriceRange] = useState([0, 150000]);
   const [sortOption, setSortOption] = useState("");
   const [gridView, setGridView] = useState(true);
   const [cart, setCart] = useState([]);
@@ -35,14 +33,12 @@ const Products = () => {
   const [authModalReason, setAuthModalReason] = useState("");
 
   useEffect(() => {
-    const allProducts = [
-      ...productsData.map(p => ({ ...p, offer: false, bestSeller: false })),
-      ...offersData.map(p => ({ ...p, offer: true, bestSeller: false })),
-      ...bestSellersData.map(p => ({ ...p, offer: false, bestSeller: true })),
-    ];
-    setProducts(allProducts);
-    setCart(JSON.parse(localStorage.getItem("cart")) || []);
-    setWishlist(JSON.parse(localStorage.getItem("wishlist")) || []);
+    setProducts(productsData);
+    const user = getLoggedInUser();
+    const cartKey = user?.email ? `cart_${user.email}` : 'cart_guest';
+    const wishlistKey = user?.email ? `wishlist_${user.email}` : 'wishlist_guest';
+    setCart(JSON.parse(localStorage.getItem(cartKey)) || []);
+    setWishlist(JSON.parse(localStorage.getItem(wishlistKey)) || []);
   }, []);
 
   useEffect(() => {
@@ -56,9 +52,9 @@ const Products = () => {
     if (filters.price)
       result = result.filter(p => p.price >= filters.price.min && p.price <= filters.price.max);
     if (filters.offer.length)
-      result = result.filter(p => p.offer);
+      result = result.filter(p => p.isOffer);
     if (filters.bestSeller.length)
-      result = result.filter(p => p.bestSeller);
+      result = result.filter(p => p.isBestSeller);
     if (filters.color && filters.color.length)
       result = result.filter(p => filters.color.includes(p.color));
     if (filters.size && filters.size.length)
@@ -73,6 +69,7 @@ const Products = () => {
 
   const handleAddToCart = (product) => {
     const current = getLoggedInUser();
+    const cartKey = current?.email ? `cart_${current.email}` : 'cart_guest';
     if (!current) {
       setAuthModalReason("cart");
       setShowAuthModal(true);
@@ -81,18 +78,23 @@ const Products = () => {
     if (!cart.find((c) => c.id === product.id)) {
       const updated = [...cart, product];
       setCart(updated);
-      localStorage.setItem("cart", JSON.stringify(updated));
+      localStorage.setItem(cartKey, JSON.stringify(updated));
+      window.dispatchEvent(new Event('cartWishlistUpdated'));
     }
   };
 
   const handleRemoveFromCart = (id) => {
+    const current = getLoggedInUser();
+    const cartKey = current?.email ? `cart_${current.email}` : 'cart_guest';
     const updated = cart.filter((c) => c.id !== id);
     setCart(updated);
-    localStorage.setItem("cart", JSON.stringify(updated));
+    localStorage.setItem(cartKey, JSON.stringify(updated));
+    window.dispatchEvent(new Event('cartWishlistUpdated'));
   };
 
   const handleAddToWishlist = (product) => {
     const current = getLoggedInUser();
+    const wishlistKey = current?.email ? `wishlist_${current.email}` : 'wishlist_guest';
     if (!current) {
       setAuthModalReason("wishlist");
       setShowAuthModal(true);
@@ -101,14 +103,18 @@ const Products = () => {
     if (!wishlist.find((w) => w.id === product.id)) {
       const updated = [...wishlist, product];
       setWishlist(updated);
-      localStorage.setItem("wishlist", JSON.stringify(updated));
+      localStorage.setItem(wishlistKey, JSON.stringify(updated));
+      window.dispatchEvent(new Event('cartWishlistUpdated'));
     }
   };
 
   const handleRemoveFromWishlist = (id) => {
+    const current = getLoggedInUser();
+    const wishlistKey = current?.email ? `wishlist_${current.email}` : 'wishlist_guest';
     const updated = wishlist.filter((w) => w.id !== id);
     setWishlist(updated);
-    localStorage.setItem("wishlist", JSON.stringify(updated));
+    localStorage.setItem(wishlistKey, JSON.stringify(updated));
+    window.dispatchEvent(new Event('cartWishlistUpdated'));
   };
 
   const handleGoToOrderNow = (product) => {
@@ -126,7 +132,7 @@ const Products = () => {
     setFilters({
       category: [],
       brand: [],
-      price: { min: 0, max: 50000 },
+      price: { min: 0, max: 150000 },
       rating: null,
       offer: [],
       bestSeller: [],
@@ -134,7 +140,7 @@ const Products = () => {
       size: [],
       inStock: false,
     });
-    setPriceRange([0, 50000]);
+    setPriceRange([0, 150000]);
   };
 
   return (
@@ -176,21 +182,24 @@ const Products = () => {
           </div>
         </div>
         <div className={"grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 animate-fade-in-up transition-all duration-300 ease-in-out"}>
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              inCart={!!cart.find((c) => c.id === product.id)}
-              inWishlist={!!wishlist.find((w) => w.id === product.id)}
-              onAddToCart={() => handleAddToCart(product)}
-              onRemoveFromCart={() => handleRemoveFromCart(product.id)}
-              onAddToWishlist={() => handleAddToWishlist(product)}
-              onRemoveFromWishlist={() => handleRemoveFromWishlist(product.id)}
-              onOrderNow={() => handleGoToOrderNow(product)}
-              showActions={true}
-              gridView={gridView}
-            />
-          ))}
+          {filteredProducts
+            .filter(product => product.category !== "Mobile Accessories")
+            .map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                inCart={!!cart.find((c) => c.id === product.id)}
+                inWishlist={!!wishlist.find((w) => w.id === product.id)}
+                onAddToCart={() => handleAddToCart(product)}
+                onRemoveFromCart={() => handleRemoveFromCart(product.id)}
+                onAddToWishlist={() => handleAddToWishlist(product)}
+                onRemoveFromWishlist={() => handleRemoveFromWishlist(product.id)}
+                onOrderNow={() => handleGoToOrderNow(product)}
+                showActions={true}
+                detailsPath="product" 
+                gridView={gridView}
+              />
+            ))}
         </div>
       </main>
       {showAuthModal && (

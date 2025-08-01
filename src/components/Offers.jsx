@@ -1,58 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { getLoggedInUser } from '../utils/authUtils';
 import ProductCard from './ProductCard';
+import productsData from '../utils/productsData';
 
-const offers = [
-  {
-    id: 1,
-    brand: 'Apple',
-    name: 'iPhone 14 Pro',
-    price: '₹1,19,999',
-    originalPrice: '₹1,29,999',
-    rating: 4.5,
-    image:
-      'https://m.media-amazon.com/images/I/61cwywLZR-L._AC_UY327_FMwebp_QL65_.jpg',
-  },
-  {
-    id: 2,
-    brand: 'Samsung',
-    name: 'Galaxy S23 Ultra',
-    price: '₹99,999',
-    originalPrice: '₹1,09,999',
-    rating: 4.3,
-    image:
-      'https://m.media-amazon.com/images/I/718tAI-i2uL._AC_UY327_FMwebp_QL65_.jpg',
-  },
-  {
-    id: 3,
-    brand: 'OnePlus',
-    name: '11R 5G',
-    price: '₹39,999',
-    originalPrice: '₹44,999',
-    rating: 4.1,
-    image:
-      'https://m.media-amazon.com/images/I/613wl8JI1+L._AC_UY327_FMwebp_QL65_.jpg',
-  },
-  {
-    id: 4,
-    brand: 'Realme',
-    name: 'Narzo 60 Pro',
-    price: '₹19,999',
-    originalPrice: '₹24,999',
-    rating: 4.0,
-    image:
-      'https://m.media-amazon.com/images/I/71AUNTs39lL._AC_UY327_FMwebp_QL65_.jpg',
-  },
-  {
-    id: 5,
-    brand: 'Xiaomi',
-    name: 'Redmi Note 12',
-    price: '₹15,999',
-    originalPrice: '₹17,999',
-    rating: 4.2,
-    image:
-      'https://m.media-amazon.com/images/I/81-FAwtrstL._AC_UL480_FMwebp_QL65_.jpg',
-  },
-];
+const offers = productsData.filter(product => product.isOffer).slice(0, 5);
 
 const Offers = () => {
   return (
@@ -61,46 +12,55 @@ const Offers = () => {
         Latest Offers
       </h2>
 
-      <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 justify-center">
-        {offers.map((product) => {
-          // Add offer flag for ProductCard
-          const offerProduct = { ...product, offer: true };
-          // Cart and wishlist state from localStorage
-          const cart = JSON.parse(localStorage.getItem('cart')) || [];
-          const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
-          const inCart = cart.some((c) => c.id === product.id);
-          const inWishlist = wishlist.some((w) => w.id === product.id);
-          return (
-            <ProductCard
-              key={product.id}
-              product={offerProduct}
-              inCart={inCart}
-              inWishlist={inWishlist}
-              onAddToCart={() => {
-                if (!inCart) {
-                  const updated = [...cart, offerProduct];
-                  localStorage.setItem('cart', JSON.stringify(updated));
-                }
-              }}
-              onRemoveFromCart={() => {
-                const updated = cart.filter((c) => c.id !== product.id);
-                localStorage.setItem('cart', JSON.stringify(updated));
-              }}
-              onAddToWishlist={() => {
-                if (!inWishlist) {
-                  const updated = [...wishlist, offerProduct];
-                  localStorage.setItem('wishlist', JSON.stringify(updated));
-                }
-              }}
-              onRemoveFromWishlist={() => {
-                const updated = wishlist.filter((w) => w.id !== product.id);
-                localStorage.setItem('wishlist', JSON.stringify(updated));
-              }}
-              showActions={true}
-              pageType={null}
-            />
-          );
-        })}
+      {/* Responsive & Centered Cards */}
+      <div className="max-w-screen-xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+          {offers.map((product) => {
+            const user = getLoggedInUser();
+            const cartKey = user?.email ? `cart_${user.email}` : 'cart_guest';
+            const wishlistKey = user?.email ? `wishlist_${user.email}` : 'wishlist_guest';
+            const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
+            const wishlist = JSON.parse(localStorage.getItem(wishlistKey)) || [];
+            const inCart = cart.some((c) => c.id === product.id);
+            const inWishlist = wishlist.some((w) => w.id === product.id);
+
+            return (
+              <div key={product.id} className="w-full">
+                <ProductCard
+                  product={product}
+                  inCart={inCart}
+                  inWishlist={inWishlist}
+                  onAddToCart={() => {
+                    if (!inCart) {
+                      const updated = [...cart, product];
+                      localStorage.setItem(cartKey, JSON.stringify(updated));
+                      window.dispatchEvent(new Event('cartWishlistUpdated'));
+                    }
+                  }}
+                  onRemoveFromCart={() => {
+                    const updated = cart.filter((c) => c.id !== product.id);
+                    localStorage.setItem(cartKey, JSON.stringify(updated));
+                    window.dispatchEvent(new Event('cartWishlistUpdated'));
+                  }}
+                  onAddToWishlist={() => {
+                    if (!inWishlist) {
+                      const updated = [...wishlist, product];
+                      localStorage.setItem(wishlistKey, JSON.stringify(updated));
+                      window.dispatchEvent(new Event('cartWishlistUpdated'));
+                    }
+                  }}
+                  onRemoveFromWishlist={() => {
+                    const updated = wishlist.filter((w) => w.id !== product.id);
+                    localStorage.setItem(wishlistKey, JSON.stringify(updated));
+                    window.dispatchEvent(new Event('cartWishlistUpdated'));
+                  }}
+                  showActions={true}
+                  pageType={null}
+                />
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* See More Button */}

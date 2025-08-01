@@ -53,11 +53,23 @@ const COLOR_OPTIONS = [
 ];
 
 
-export default function FilterSidebar({ filters, setFilters, priceRange, setPriceRange, onClearAll }) {
+export default function FilterSidebar({
+  filters,
+  setFilters,
+  priceRange,
+  setPriceRange,
+  onClearAll,
+  categories,
+  brands,
+  showColor = true,
+  showOffer = true,
+  showBestSeller = true,
+  showSize = true,
+}) {
   // Ensure filters.price is always an object with min and max
   const safePrice = typeof filters.price === 'object' && filters.price !== null ? filters.price : { min: '', max: '' };
-  const safeCategories = FIXED_CATEGORIES;
-  const safeBrands = POPULAR_BRANDS;
+  const safeCategories = Array.isArray(categories) && categories.length ? categories : FIXED_CATEGORIES;
+  const safeBrands = Array.isArray(brands) && brands.length ? brands : POPULAR_BRANDS;
   const safeColors = COLOR_OPTIONS;
   // Ensure filters.offer and filters.bestSeller are arrays
   const safeOffer = Array.isArray(filters.offer) ? filters.offer : [];
@@ -91,6 +103,7 @@ export default function FilterSidebar({ filters, setFilters, priceRange, setPric
         </button>
       </div>
 
+
       <FilterSection title="Categories">
         {safeCategories.map((cat) => (
           <label key={cat} className="block">
@@ -119,22 +132,31 @@ export default function FilterSidebar({ filters, setFilters, priceRange, setPric
         ))}
       </FilterSection>
 
-      <FilterSection title="Colors">
-        {safeColors.map((color) => (
-          <label key={color} className="inline-flex items-center mr-2 mb-1">
-            <input
-              type="checkbox"
-              checked={filters.color && filters.color.includes(color)}
-              onChange={() => handleCheckbox("color", color)}
-              className="mr-1"
-            />
-            <span className="w-4 h-4 rounded-full border mr-1" style={{ background: color.toLowerCase() }}></span>
-            <span className="capitalize text-xs">{color}</span>
-          </label>
-        ))}
-      </FilterSection>
 
-      {/* Size filter removed as requested */}
+      {showColor && (
+        <FilterSection title="Colors">
+          {safeColors.map((color) => (
+            <label key={color} className="inline-flex items-center mr-2 mb-1">
+              <input
+                type="checkbox"
+                checked={filters.color && filters.color.includes(color)}
+                onChange={() => handleCheckbox("color", color)}
+                className="mr-1"
+              />
+              <span className="w-4 h-4 rounded-full border mr-1" style={{ background: color.toLowerCase() }}></span>
+              <span className="capitalize text-xs">{color}</span>
+            </label>
+          ))}
+        </FilterSection>
+      )}
+
+
+      {/* Size filter (hidden for accessories if showSize is false) */}
+      {showSize && (
+        <FilterSection title="Size">
+          {/* Add size options here if needed */}
+        </FilterSection>
+      )}
 
       <FilterSection title="Rating">
         {[4, 3, 2, 1].map((star) => (
@@ -164,39 +186,45 @@ export default function FilterSidebar({ filters, setFilters, priceRange, setPric
         </label>
       </FilterSection>
 
-      <FilterSection title="Offers">
-        {['Yes'].map((offer) => (
-          <label key={offer} className="block">
-            <input
-              type="checkbox"
-              checked={safeOffer.includes(offer)}
-              onChange={() => handleCheckbox("offer", offer)}
-              className="mr-2"
-            />
-            {offer === 'Yes' ? 'Show Offers Only' : offer}
-          </label>
-        ))}
-      </FilterSection>
 
-      <FilterSection title="Best Sellers">
-        {['Yes'].map((val) => (
-          <label key={val} className="block">
-            <input
-              type="checkbox"
-              checked={safeBestSeller.includes(val)}
-              onChange={() => handleCheckbox("bestSeller", val)}
-              className="mr-2"
-            />
-            Best Sellers Only
-          </label>
-        ))}
-      </FilterSection>
+      {showOffer && (
+        <FilterSection title="Offers">
+          {['Yes'].map((offer) => (
+            <label key={offer} className="block">
+              <input
+                type="checkbox"
+                checked={safeOffer.includes(offer)}
+                onChange={() => handleCheckbox("offer", offer)}
+                className="mr-2"
+              />
+              {offer === 'Yes' ? 'Show Offers Only' : offer}
+            </label>
+          ))}
+        </FilterSection>
+      )}
+
+
+      {showBestSeller && (
+        <FilterSection title="Best Sellers">
+          {['Yes'].map((val) => (
+            <label key={val} className="block">
+              <input
+                type="checkbox"
+                checked={safeBestSeller.includes(val)}
+                onChange={() => handleCheckbox("bestSeller", val)}
+                className="mr-2"
+              />
+              Best Sellers Only
+            </label>
+          ))}
+        </FilterSection>
+      )}
 
       {/* Price Range filter handled by PriceSlider at the bottom, no extra inputs */}
-      <div className="mt-auto pt-4 sticky bottom-0 bg-white z-10">
+      <div className="mt-auto pt-4 sticky bottom-0 bg-white z-10 overflow-x-hidden w-full max-w-full">
         <PriceSlider
           min={0}
-          max={75000}
+          max={150000}
           value={priceRange}
           onChange={val => {
             setPriceRange(val);

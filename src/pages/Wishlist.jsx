@@ -16,13 +16,17 @@ export default function Wishlist() {
       setShowAuthModal(true);
       return;
     }
-    setWishlist(JSON.parse(localStorage.getItem("wishlist")) || []);
+    const wishlistKey = current?.email ? `wishlist_${current.email}` : 'wishlist_guest';
+    setWishlist(JSON.parse(localStorage.getItem(wishlistKey)) || []);
   }, []);
 
   const handleRemoveFromWishlist = (id) => {
+    const current = getLoggedInUser();
+    const wishlistKey = current?.email ? `wishlist_${current.email}` : 'wishlist_guest';
     const updated = wishlist.filter((w) => w.id !== id);
     setWishlist(updated);
-    localStorage.setItem("wishlist", JSON.stringify(updated));
+    localStorage.setItem(wishlistKey, JSON.stringify(updated));
+    window.dispatchEvent(new Event('cartWishlistUpdated'));
   };
 
   // Update to send all wishlist products to OrderNow
@@ -45,38 +49,49 @@ export default function Wishlist() {
     );
   }
   return (
-    <div className="p-4 md:p-8 max-w-4xl mx-auto">
-      <h2 className="text-2xl font-bold mb-6 text-center">My Wishlist</h2>
+      <div className="w-full max-w-7xl mx-auto p-4 md:p-8">
+      
       {wishlist.length === 0 ? (
         <p className="text-gray-500 text-center">Your wishlist is empty.</p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 animate-fadeIn">
-          {wishlist.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              inWishlist={true}
-              inCart={(() => {
-                const cart = JSON.parse(localStorage.getItem("cart")) || [];
-                return cart.some((c) => c.id === product.id);
-              })()}
-              onRemoveFromWishlist={() => handleRemoveFromWishlist(product.id)}
-              onAddToCart={() => {
-                const cart = JSON.parse(localStorage.getItem("cart")) || [];
-                if (!cart.some((c) => c.id === product.id)) {
-                  const updated = [...cart, product];
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 animate-fadeIn">
+          {wishlist.map((product) => {
+            const current = getLoggedInUser();
+            const isLoggedIn = !!(current && current.email);
+            const inCart = isLoggedIn ? (() => {
+              const cartKey = current?.email ? `cart_${current.email}` : 'cart_guest';
+              const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
+              return cart.some((c) => c.id === product.id);
+            })() : false;
+            const inWishlist = isLoggedIn ? (() => {
+              const wishlistKey = current?.email ? `wishlist_${current.email}` : 'wishlist_guest';
+              const wishlistArr = JSON.parse(localStorage.getItem(wishlistKey)) || [];
+              return wishlistArr.some((w) => w.id === product.id);
+            })() : false;
+            return (
+              <ProductCard
+                key={product.id}
+                product={product}
+                inWishlist={inWishlist}
+                inCart={inCart}
+                onRemoveFromWishlist={isLoggedIn ? () => handleRemoveFromWishlist(product.id) : undefined}
+                onAddToCart={isLoggedIn ? () => {
+                  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+                  if (!cart.some((c) => c.id === product.id)) {
+                    const updated = [...cart, product];
+                    localStorage.setItem("cart", JSON.stringify(updated));
+                  }
+                } : undefined}
+                onRemoveFromCart={isLoggedIn ? () => {
+                  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+                  const updated = cart.filter((c) => c.id !== product.id);
                   localStorage.setItem("cart", JSON.stringify(updated));
-                }
-              }}
-              onRemoveFromCart={() => {
-                const cart = JSON.parse(localStorage.getItem("cart")) || [];
-                const updated = cart.filter((c) => c.id !== product.id);
-                localStorage.setItem("cart", JSON.stringify(updated));
-              }}
-              showActions={true}
-              pageType="wishlist"
-            />
-          ))}
+                } : undefined}
+                showActions={isLoggedIn}
+                pageType="wishlist"
+              />
+            );
+          })}
         </div>
       )}
       {wishlist.length > 0 && (

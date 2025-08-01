@@ -34,6 +34,7 @@ const Auth = () => {
       const newUser = { ...form, orders: [], wishlist: [] };
       users.push(newUser);
       localStorage.setItem("users", JSON.stringify(users));
+      localStorage.setItem("adminUserUpdates", JSON.stringify(users));
       setForm({ username: "", email: "", password: "" });
       setIsLogin(true);
       setMessage("Signup successful. Please log in.");

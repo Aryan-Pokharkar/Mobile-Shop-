@@ -5,7 +5,7 @@ export default function PriceSlider({ min, max, value, onChange }) {
   const left = ((value[0] - min) / (max - min)) * 100;
   const right = ((value[1] - min) / (max - min)) * 100;
   return (
-    <div className="flex flex-col gap-2 w-full">
+    <div className="flex flex-col gap-2 w-full max-w-full overflow-x-hidden">
       <div className="mb-1">
         <label className="font-semibold text-gray-700">Price Range</label>
       </div>
@@ -14,10 +14,10 @@ export default function PriceSlider({ min, max, value, onChange }) {
           <span className="text-xs text-gray-500">₹{min}</span>
           <span className="text-xs text-gray-500">₹{max}</span>
         </div>
-        <div className="relative h-3 flex items-center w-full">
-          <div className="absolute left-0 right-0 h-1 bg-gray-200 rounded-full" />
+        <div className="relative h-3 flex items-center w-full max-w-full overflow-x-hidden">
+          <div className="absolute left-0 right-0 h-1 bg-gray-200 rounded-full max-w-full overflow-x-hidden" />
           <div
-            className="absolute h-1 bg-blue-400 rounded-full"
+            className="absolute h-1 bg-blue-400 rounded-full max-w-full overflow-x-hidden"
             style={{ left: `${left}%`, right: `${100 - right}%` }}
           />
           <input

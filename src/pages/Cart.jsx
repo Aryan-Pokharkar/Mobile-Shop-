@@ -15,13 +15,17 @@ export default function Cart() {
       setShowAuthModal(true);
       return;
     }
-    setCart(JSON.parse(localStorage.getItem("cart")) || []);
+    const cartKey = current?.email ? `cart_${current.email}` : 'cart_guest';
+    setCart(JSON.parse(localStorage.getItem(cartKey)) || []);
   }, []);
 
   const handleRemoveFromCart = (id) => {
+    const current = getLoggedInUser();
+    const cartKey = current?.email ? `cart_${current.email}` : 'cart_guest';
     const updated = cart.filter((c) => c.id !== id);
     setCart(updated);
-    localStorage.setItem("cart", JSON.stringify(updated));
+    localStorage.setItem(cartKey, JSON.stringify(updated));
+    window.dispatchEvent(new Event('cartWishlistUpdated'));
   };
 
   // Update to send all cart products to OrderNow
@@ -44,21 +48,31 @@ export default function Cart() {
     );
   }
   return (
-    <div className="p-4 md:p-8 max-w-4xl mx-auto">
-      <h2 className="text-2xl font-bold mb-6 text-center">My Cart</h2>
+    <div className="w-full max-w-7xl mx-auto p-4 md:p-8">
+      
       {cart.length === 0 ? (
-        <p className="text-gray-500 text-center">Your cart is empty.</p>
+        <div className="text-gray-500 text-center py-16 text-lg font-semibold flex flex-col items-center justify-center">
+          <span className="text-5xl mb-2">🛒</span>
+          No products in cart.
+        </div>
       ) : (
-        <div className="w-full flex flex-wrap gap-6 justify-center">
-          {cart.map((product) => (
-            <div key={product.id} className="flex-grow-0 flex-shrink-0" style={{ minWidth: '280px', maxWidth: '340px' }}>
+        <>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 justify-items-center">
+          {cart.map((product) => {
+            const current = getLoggedInUser();
+            const isLoggedIn = !!(current && current.email);
+            const inWishlist = isLoggedIn ? (() => {
+              const wishlistKey = current?.email ? `wishlist_${current.email}` : 'wishlist_guest';
+              const wishlist = JSON.parse(localStorage.getItem(wishlistKey)) || [];
+              return wishlist.some((w) => w.id === product.id);
+            })() : false;
+            const inCart = isLoggedIn ? true : false;
+            return (
               <ProductCard
+                key={product.id}
                 product={product}
-                inCart={true}
-                inWishlist={(() => {
-                  const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
-                  return wishlist.some((w) => w.id === product.id);
-                })()}
+                inCart={inCart}
+                inWishlist={inWishlist}
                 onRemoveFromCart={() => handleRemoveFromCart(product.id)}
                 onAddToWishlist={() => {
                   const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
@@ -67,27 +81,26 @@ export default function Cart() {
                     localStorage.setItem("wishlist", JSON.stringify(updated));
                   }
                 }}
-                onRemoveFromWishlist={() => {
-                  const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
-                  const updated = wishlist.filter((w) => w.id !== product.id);
-                  localStorage.setItem("wishlist", JSON.stringify(updated));
-                }}
                 showActions={true}
                 pageType="cart"
               />
+            );
+          })}
+        </div>
+          {/* Total Price & Place Order Button */}
+          <div className="flex flex-col md:flex-row items-center justify-between mt-8 gap-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <div className="text-lg font-semibold text-blue-700">
+              Total Price: <span className="font-bold">₹{cart.reduce((sum, p) => sum + (p.price || 0), 0)}</span>
             </div>
-          ))}
-        </div>
-      )}
-      {cart.length > 0 && (
-        <div className="mt-4">
-          <button
-            onClick={handleGoToOrderNow}
-            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-          >
-            Place Order
-          </button>
-        </div>
+            <button
+              className="px-6 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition font-bold text-lg disabled:opacity-50"
+              onClick={handleGoToOrderNow}
+              disabled={cart.length === 0}
+            >
+              Place Order
+            </button>
+          </div>
+        </>
       )}
     </div>
   );
