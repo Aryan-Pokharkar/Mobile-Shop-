@@ -12,6 +12,7 @@ const translations = {
     shopNow: "Shop Now",
     exploreMore: "Explore More"
   },
+
   hi: {
     brand: "मोबाइलस्टोर",
     brandDesc: "नवीनतम स्मार्टफोन और एक्सेसरीज़ के लिए आपका विश्वसनीय स्रोत। गुणवत्ता, मूल्य और सेवा।",
@@ -25,6 +26,7 @@ const translations = {
     shopNow: "अभी खरीदें",
     exploreMore: "और जानें"
   },
+  
   mr: {
     brand: "मोबाईलस्टोअर",
     brandDesc: "नवीनतम स्मार्टफोन आणि अ‍ॅक्सेसरीजसाठी तुमचा विश्वासू स्रोत. गुणवत्ता, किंमत आणि सेवा.",
